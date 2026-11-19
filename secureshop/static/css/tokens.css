@@ -1,0 +1,62 @@
+/* Design tokens: colors, local font files, spacing. */
+
+@font-face {
+  font-family: "Fraunces";
+  src: url("../fonts/fraunces-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("../fonts/fraunces-800.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../fonts/plex-sans-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../fonts/plex-sans-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../fonts/plex-mono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ink: #1b2a33;
+  --ink-muted: #52626c;
+  --teal: #0f766e;
+  --teal-dark: #0b5a54;
+  --saffron: #e8a33d;
+  --saffron-soft: #fdf2dc;
+  --paper: #faf6ef;
+  --card: #ffffff;
+  --line: #e4ddd0;
+  --red: #b4442f;
+  --red-bg: #fbeeea;
+  --green: #4d7c3a;
+  --green-bg: #eef5eb;
+  --info-bg: #edf4f7;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius: 10px;
+  --shadow: 0 4px 14px rgba(27, 42, 51, 0.08);
+  --wrap: 1120px;
+}
