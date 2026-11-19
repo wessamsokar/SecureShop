@@ -1,0 +1,78 @@
+{% from "partials/macros.html" import notice %}
+{% set ep = request.endpoint or '' %}
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Welcome{% endblock %} · SecureShop</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo-mark.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  {% if naive_topics %}
+  <div class="naive-banner" role="alert">
+    <strong>NAIVE MODE</strong> – vulnerable code on for: {{ naive_topics|join(", ") }}. Local testing only.
+  </div>
+  {% endif %}
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="logo" href="{{ url_for('catalog.home') }}" aria-label="SecureShop home">
+        {% include "partials/logo.svg.html" %}
+        <span class="logo__word">Secure<span class="logo__shop">Shop</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle__bars" aria-hidden="true"></span> Menu
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="{{ url_for('catalog.products') }}" {% if ep.startswith('catalog.prod') %}aria-current="page"{% endif %}>Shop</a></li>
+          <li><a href="{{ url_for('cart.view') }}" {% if ep.startswith('cart.') %}aria-current="page"{% endif %}>Cart <span class="badge" aria-label="{{ cart_count }} items">{{ cart_count }}</span></a></li>
+          {% if current_user %}
+            <li><a href="{{ url_for('account.overview') }}" {% if ep.startswith('account.') %}aria-current="page"{% endif %}>My account</a></li>
+            {% if is_staff %}<li><a href="{{ url_for('admin.dashboard') }}" {% if ep.startswith('admin.') %}aria-current="page"{% endif %}>Admin</a></li>{% endif %}
+            <li>
+              <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+                {{ csrf_input() }}
+                <button type="submit" class="link-button">Log out</button>
+              </form>
+            </li>
+          {% else %}
+            <li><a href="{{ url_for('auth.login') }}" {% if ep == 'auth.login' %}aria-current="page"{% endif %}>Log in</a></li>
+            <li><a class="btn btn--small" href="{{ url_for('auth.register') }}">Sign up</a></li>
+          {% endif %}
+          {% if dev_mode %}<li><a class="dev-link" href="{{ url_for('dev.inbox') }}">Dev inbox</a></li>{% endif %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap main" tabindex="-1">
+    <div class="flash-area" aria-live="polite">
+      {% for kind, msg in get_flashed_messages(with_categories=true) %}
+        {{ notice(kind, msg) }}
+      {% endfor %}
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <p class="logo__word logo__word--small">Secure<span class="logo__shop">Shop</span></p>
+      <p>A CET431 Software Security course project. Demo shop – no real payments.</p>
+      <ul class="footer-links">
+        <li><a href="{{ url_for('catalog.products') }}">All products</a></li>
+        <li><a href="{{ url_for('catalog.home') }}#newsletter">Newsletter</a></li>
+        {% if current_user %}<li><a href="{{ url_for('account.order_list') }}">My orders</a></li>{% endif %}
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

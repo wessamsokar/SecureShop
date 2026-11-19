@@ -1,0 +1,75 @@
+{# Reusable template pieces. Jinja escapes every {{ value }} automatically. #}
+
+{% macro notice(kind, msg) %}
+<div class="notice notice--{{ kind }}">
+  <span class="notice__icon" aria-hidden="true">{{ {'error': '!', 'success': '✓', 'info': 'i'}.get(kind, 'i') }}</span>
+  <div>
+    {% if msg is mapping %}
+      <p class="notice__title">{{ msg.title }}</p>
+      {% if msg.text %}<p class="notice__text">{{ msg.text }}</p>{% endif %}
+    {% else %}
+      <p class="notice__title">{{ msg }}</p>
+    {% endif %}
+  </div>
+</div>
+{% endmacro %}
+
+{% macro field(name, label, errors, value="", type="text", required=False, autocomplete=None, maxlength=None, hint=None, inputmode=None) %}
+{% set err = errors.get(name) %}
+<div class="field{% if err %} field--error{% endif %}">
+  <label for="f-{{ name }}">{{ label }}{% if required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+  <input id="f-{{ name }}" name="{{ name }}" type="{{ type }}"
+    {%- if type != 'password' %} value="{{ value if value is not none else '' }}"{% endif %}
+    {%- if required %} required{% endif %}
+    {%- if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}
+    {%- if maxlength %} maxlength="{{ maxlength }}"{% endif %}
+    {%- if inputmode %} inputmode="{{ inputmode }}"{% endif %}
+    {%- if err or hint %} aria-describedby="{% if hint %}h-{{ name }}{% endif %}{% if err %} e-{{ name }}{% endif %}"{% endif %}
+    {%- if err %} aria-invalid="true"{% endif %}>
+  {% if hint %}<p class="hint" id="h-{{ name }}">{{ hint }}</p>{% endif %}
+  {% if err %}<p class="field-error" id="e-{{ name }}">{{ err }}</p>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro checkbox(name, label, checked) %}
+<div class="field field--check">
+  <input id="f-{{ name }}" type="checkbox" name="{{ name }}" value="1" {% if checked %}checked{% endif %}>
+  <label for="f-{{ name }}">{{ label }}</label>
+</div>
+{% endmacro %}
+
+{% macro form_error(errors) %}
+{% if errors.get('form') %}{{ notice('error', {'title': errors['form']}) }}{% endif %}
+{% endmacro %}
+
+{% macro product_card(p) %}
+<article class="tag-card">
+  <a class="tag-card__link" href="{{ url_for('catalog.product_detail', product_id=p.id) }}">
+    <span class="tag-card__hole" aria-hidden="true"></span>
+    <div class="tag-card__img">
+      <img src="{{ url_for('static', filename='img/products/' ~ p.image) }}" alt="" width="140" height="140" loading="lazy">
+    </div>
+    <p class="tag-card__cat">{{ p.category }}</p>
+    <h3 class="tag-card__name">{{ p.name }}</h3>
+    <p class="tag-card__price"><span class="price-tag">{{ p.price_cents|money }}</span>
+      {% if p.stock < 1 %}<span class="pill pill--muted">Sold out</span>{% endif %}</p>
+  </a>
+</article>
+{% endmacro %}
+
+{% macro status_pill(status) %}
+<span class="pill pill--{{ status|lower }}">{{ {'PAID': 'Paid', 'CREATED': 'Waiting for payment', 'CANCELLED': 'Cancelled'}.get(status, status) }}</span>
+{% endmacro %}
+
+{% macro order_lines(items, coupons, order) %}
+<ul class="receipt-lines">
+  {% for it in items %}
+  <li><span>{{ it.quantity }} × {{ it.name }}</span><span class="mono">{{ (it.unit_price_cents * it.quantity)|money }}</span></li>
+  {% endfor %}
+  <li class="receipt-lines__sub"><span>Subtotal</span><span class="mono">{{ order.subtotal_cents|money }}</span></li>
+  {% for c in coupons %}
+  <li class="receipt-lines__discount"><span>Coupon <span class="code">{{ c.code }}</span></span><span class="mono">−{{ c.discount_cents|money }}</span></li>
+  {% endfor %}
+  <li class="receipt-lines__total"><span>Total</span><span class="mono">{{ order.total_cents|money }}</span></li>
+</ul>
+{% endmacro %}
