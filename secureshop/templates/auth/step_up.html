@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import field, form_error, notice %}
+{% block title %}Passkey step-up verification{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>Extra security check</h1>
+  <p class="muted">We noticed something unusual about this sign-in for <strong>{{ pending_email }}</strong> ({{ reasons|join(", ") }}).</p>
+  <p class="small">Sign the one-time challenge below with your ECDSA P-256 passkey to continue.</p>
+  {{ form_error(errors) }}
+
+  <form method="post" action="{{ url_for('auth.login_step_up') }}" novalidate>
+    {{ csrf_input() }}
+    <div class="field">
+      <label for="f-challenge">One-time challenge</label>
+      <input id="f-challenge" name="challenge" class="mono" value="{{ challenge }}" readonly>
+    </div>
+    {{ field('signature', 'Passkey signature (Base64 ECDSA P-256)', errors, required=True) }}
+    <button class="btn btn--block" type="submit">Verify passkey</button>
+  </form>
+
+  {% if dev_mode and demo_sig %}
+  <div class="mt small muted">
+    <p><strong>Dev helper:</strong> valid demo signature for this challenge:</p>
+    <p class="mono order-id" id="demo-signature">{{ demo_sig }}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
