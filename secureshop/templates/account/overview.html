@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import status_pill %}
+{% block title %}My account{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Hello, {{ current_user.full_name }}</h1>
+  <p class="muted">{{ current_user.email }} · Role: {{ current_user.role.replace('_', ' ') }}</p>
+</div>
+
+<div class="two-col">
+  <section class="panel">
+    <h2>Store credit</h2>
+    <p class="big-balance mono">{{ current_user.store_credit_cents|money }}</p>
+    <p class="muted small">Used at checkout to pay for orders.</p>
+    <ul class="account-links">
+      <li><a href="{{ url_for('account.profile') }}">Edit profile &amp; address</a></li>
+      <li><a href="{{ url_for('account.change_password') }}">Change password</a></li>
+      <li><a href="{{ url_for('account.security') }}">Two-factor &amp; security</a></li>
+      <li><a href="{{ url_for('account.order_list') }}">All my orders</a></li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <div class="section-head">
+      <h2>Recent orders</h2>
+      <a href="{{ url_for('account.order_list') }}">See all →</a>
+    </div>
+    {% if recent %}
+      <ul class="order-list">
+        {% for o in recent %}
+        <li class="order-row">
+          <a href="{{ url_for('account.order_detail', order_id=o.id) }}" class="mono">{{ o.id[:12] }}…</a>
+          {{ status_pill(o.status) }}
+          <span class="mono">{{ o.total_cents|money }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">You have no orders yet.</p>
+      <a class="btn btn--small" href="{{ url_for('catalog.products') }}">Start shopping</a>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

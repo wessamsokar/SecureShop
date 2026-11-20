@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import field, form_error %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('account.overview') }}">My account</a> <span aria-hidden="true">/</span> Profile
+</nav>
+<div class="auth-card">
+  <h1>Your profile</h1>
+  {% if errors %}{{ form_error({'form': 'Please fix the fields marked below.'}) }}{% endif %}
+  <form method="post" action="{{ url_for('account.profile') }}" novalidate>
+    {{ csrf_input() }}
+    {{ field('full_name', 'Full name', errors, value=form.get('full_name', ''), required=True, autocomplete='name', maxlength=80) }}
+    {{ field('address', 'Delivery address', errors, value=form.get('address', ''), autocomplete='street-address', maxlength=200) }}
+    {{ field('phone', 'Phone', errors, value=form.get('phone', ''), type='tel', autocomplete='tel', maxlength=20) }}
+    <button class="btn btn--block" type="submit">Save changes</button>
+  </form>
+</div>
+{% endblock %}

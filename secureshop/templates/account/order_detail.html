@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import order_lines, status_pill %}
+{% block title %}Order {{ order.id[:8] }}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('account.overview') }}">My account</a> <span aria-hidden="true">/</span>
+  <a href="{{ url_for('account.order_list') }}">Orders</a> <span aria-hidden="true">/</span> Receipt
+</nav>
+<div class="page-head">
+  <h1>Order receipt</h1>
+  <p>{{ status_pill(order.status) }} <span class="mono muted">{{ order.id }}</span></p>
+</div>
+<div class="receipt receipt--wide">
+  {{ order_lines(items, coupons, order) }}
+  <p class="small muted">Created: {{ order.created_at }}{% if order.paid_at %} · Paid: {{ order.paid_at }}{% endif %}</p>
+</div>
+{% if order.status == 'CREATED' %}
+  <p class="mt"><a class="btn" href="{{ url_for('checkout.pay', order_id=order.id) }}">Continue to payment</a></p>
+{% endif %}
+{% endblock %}

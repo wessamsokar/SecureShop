@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import field, form_error, notice %}
+{% block title %}Account security{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('account.overview') }}">My account</a> <span aria-hidden="true">/</span> Security
+</nav>
+<div class="page-head"><h1>Account security</h1></div>
+
+<div class="two-col">
+  <section class="panel">
+    <h2>Authenticator app (TOTP)</h2>
+    {% if current_user.totp_secret %}
+      {{ notice('success', {'title': 'TOTP is enabled', 'text': 'Your account uses a 6-digit authenticator code at login.'}) }}
+      {% if current_user.role != 'admin' %}
+      <form method="post" action="{{ url_for('account.security') }}" class="mt">
+        {{ csrf_input() }}
+        <input type="hidden" name="action" value="disable_totp">
+        <button class="btn btn--ghost" type="submit">Switch back to email codes</button>
+      </form>
+      {% else %}
+        <p class="muted small">Admins must keep TOTP enabled.</p>
+      {% endif %}
+    {% else %}
+      <p class="muted">Use an authenticator app instead of email codes.</p>
+      <p>Your setup secret: <span class="code">{{ pending_secret }}</span></p>
+      {{ form_error(errors) }}
+      <form method="post" action="{{ url_for('account.security') }}">
+        {{ csrf_input() }}
+        <input type="hidden" name="action" value="enable_totp">
+        {{ field('code', 'Enter the 6-digit code to confirm', errors, required=True, inputmode='numeric', maxlength=6) }}
+        <button class="btn" type="submit">Enable TOTP</button>
+      </form>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Other security settings</h2>
+    <ul class="account-links">
+      <li><a href="{{ url_for('account.change_password') }}">Change password</a></li>
+    </ul>
+  </section>
+</div>
+{% endblock %}
