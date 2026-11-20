@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import field, form_error %}
+{% block title %}Choose a new password{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>Choose a new password</h1>
+  <p class="muted">Confirm your identity and set a new password.</p>
+  {{ form_error(errors) }}
+  <form method="post" action="{{ url_for('recovery.reset_password', token=token) }}" novalidate>
+    {{ csrf_input() }}
+    <input type="hidden" name="email" value="{{ target_email }}">
+    {{ field('full_name', 'Your registered full name', errors, required=True, maxlength=80) }}
+    {% if needs_totp %}
+      {{ field('totp_code', '6-digit authenticator code (TOTP)', errors, required=True, inputmode='numeric', maxlength=6) }}
+    {% endif %}
+    {{ field('password', 'New password', errors, type='password', required=True, autocomplete='new-password', maxlength=64) }}
+    {{ field('password_confirm', 'Repeat new password', errors, type='password', required=True, autocomplete='new-password', maxlength=64) }}
+    <button class="btn btn--block" type="submit">Save new password</button>
+  </form>
+</div>
+{% endblock %}
