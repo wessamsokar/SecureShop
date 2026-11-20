@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Check your inbox{% endblock %}
+{% block content %}
+<div class="auth-card auth-card--center">
+  <div class="envelope" aria-hidden="true">✉</div>
+  <h1>Check your inbox</h1>
+  <p>We sent a confirmation link to <strong>{{ email }}</strong>.</p>
+  <p class="muted">Open the link to finish creating your account. It works once and expires in 24 hours.</p>
+  {% if dev_mode %}
+    <p><a class="btn btn--ghost" href="{{ url_for('dev.inbox', to=email) }}">Open the dev inbox</a></p>
+  {% endif %}
+  <p class="small"><a href="{{ url_for('auth.resend_confirmation') }}">Didn't get it? Send a new link</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import field %}
+{% block title %}New confirmation link{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>New confirmation link</h1>
+  <p class="muted">Enter your email. If it has an unconfirmed account, we will send a new link.</p>
+  <form method="post" action="{{ url_for('auth.resend_confirmation') }}" novalidate>
+    {{ csrf_input() }}
+    {{ field('email', 'Email', {}, type='email', required=True, autocomplete='email', maxlength=254) }}
+    <button class="btn btn--block" type="submit">Send link</button>
+  </form>
+</div>
+{% endblock %}

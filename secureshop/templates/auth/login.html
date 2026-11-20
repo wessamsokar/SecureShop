@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import field, form_error %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>Log in</h1>
+  <p class="muted">Welcome back. Log in to check out and see your orders.</p>
+  {{ form_error(errors) }}
+  {% if errors.get('unconfirmed') %}
+    <p><a href="{{ url_for('auth.resend_confirmation') }}">Send me a new confirmation link</a></p>
+  {% endif %}
+  <form method="post" action="{{ url_for('auth.login') }}" novalidate>
+    {{ csrf_input() }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <input type="hidden" id="f-keystroke-json" name="keystroke_json" value="">
+    {{ field('email', 'Email', errors, value=email, type='email', required=True, autocomplete='username', maxlength=254) }}
+    {{ field('password', 'Password', errors, type='password', required=True, autocomplete='current-password', maxlength=64) }}
+    <button class="btn btn--block" type="submit">Log in</button>
+  </form>
+  <script src="{{ url_for('static', filename='js/keystroke.js') }}" defer></script>
+  <p class="auth-card__foot">
+    <a href="{{ url_for('recovery.request_recovery') }}">Forgot your password?</a> ·
+    New here? <a href="{{ url_for('auth.register') }}">Create an account</a>
+  </p>
+</div>
+{% endblock %}

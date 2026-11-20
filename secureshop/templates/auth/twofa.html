@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import field, form_error %}
+{% block title %}Two-factor verification{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>Two-factor check</h1>
+  {% if uses_totp %}
+    <p class="muted">Enter the 6-digit code from your authenticator app for <strong>{{ pending_email }}</strong>.</p>
+  {% else %}
+    <p class="muted">We sent a verification code to <strong>{{ pending_email }}</strong>.</p>
+    {% if dev_mode %}
+      <p class="small"><a href="{{ url_for('dev.inbox', to=pending_email) }}" target="_blank">Open dev inbox</a></p>
+    {% endif %}
+  {% endif %}
+  {{ form_error(errors) }}
+  <form method="post" action="{{ url_for('auth.login_2fa') }}" novalidate>
+    {{ csrf_input() }}
+    {{ field('code', 'Verification code', errors, required=True, inputmode='numeric', autocomplete='one-time-code', maxlength=10) }}
+    <button class="btn btn--block" type="submit">Verify and log in</button>
+  </form>
+  <p class="auth-card__foot"><a href="{{ url_for('auth.login') }}">← Start over</a></p>
+</div>
+{% endblock %}

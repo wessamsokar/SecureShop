@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import field, form_error %}
+{% block title %}Create an account{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>Create an account</h1>
+  <p class="muted">We will send you a link to confirm your email.</p>
+  {% if errors %}{{ form_error({'form': 'Please fix the fields marked below.'}) }}{% endif %}
+  <form method="post" action="{{ url_for('auth.register') }}" novalidate>
+    {{ csrf_input() }}
+    {{ field('full_name', 'Full name', errors, value=form.get('full_name', ''), required=True, autocomplete='name', maxlength=80) }}
+    {{ field('email', 'Email', errors, value=form.get('email', ''), type='email', required=True, autocomplete='email', maxlength=254) }}
+    {{ field('password', 'Password', errors, type='password', required=True, autocomplete='new-password', maxlength=64,
+             hint='8 to 64 characters. A short sentence is easy to remember.') }}
+    {{ field('password_confirm', 'Repeat password', errors, type='password', required=True, autocomplete='new-password', maxlength=64) }}
+    <button class="btn btn--block" type="submit">Create account</button>
+  </form>
+  <p class="auth-card__foot">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</div>
+{% endblock %}

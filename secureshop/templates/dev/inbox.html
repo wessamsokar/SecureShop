@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Dev inbox{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Dev inbox</h1>
+  <p class="muted">Fake emails for local testing. This page does not exist when the app is not in dev mode.</p>
+</div>
+<form method="get" action="{{ url_for('dev.inbox') }}" class="inline-search">
+  <label for="f-to">Show emails for</label>
+  <input id="f-to" name="to" type="email" value="{{ to }}" maxlength="254" placeholder="alice@secureshop.test">
+  <button class="btn btn--ghost btn--small" type="submit">Filter</button>
+  {% if to %}<a href="{{ url_for('dev.inbox') }}">Show all</a>{% endif %}
+</form>
+{% if emails %}
+<ul class="mail-list">
+  {% for m in emails %}
+  <li class="mail">
+    <p class="mail__meta"><span class="mono">{{ m.ts }}</span> · to <strong>{{ m.to_addr }}</strong></p>
+    <p class="mail__subject">{{ m.subject }}</p>
+    <p>{{ m.body }}</p>
+    {% if m.link %}<p><a class="mono mail__link" href="{{ m.link }}">{{ m.link }}</a></p>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty"><p class="empty__title">No emails yet.</p></div>
+{% endif %}
+{% endblock %}
