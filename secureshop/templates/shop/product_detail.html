@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import product_card %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('catalog.products') }}">Shop</a> <span aria-hidden="true">/</span>
+  <a href="{{ url_for('catalog.products', category=product.category) }}">{{ product.category }}</a>
+</nav>
+
+<article class="product">
+  <div class="product__img">
+    <img src="{{ url_for('static', filename='img/products/' ~ product.image) }}" alt="Illustration of {{ product.name }}" width="320" height="320">
+  </div>
+  <div class="product__info">
+    <p class="eyebrow">{{ product.category }}</p>
+    <h1>{{ product.name }}</h1>
+    <p class="product__price"><span class="price-tag price-tag--big">{{ product.price_cents|money }}</span></p>
+    <p class="lead">{{ product.description }}</p>
+
+    {% if product.stock > 0 %}
+      <p class="stock">{% if product.stock <= 5 %}Only {{ product.stock }} left.{% else %}In stock.{% endif %}</p>
+      <form method="post" action="{{ url_for('cart.add') }}" class="add-form">
+        {{ csrf_input() }}
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+        <input type="hidden" name="next" value="{{ url_for('catalog.product_detail', product_id=product.id) }}">
+        <div class="field field--inline">
+          <label for="f-qty">Quantity</label>
+          <select id="f-qty" name="quantity">
+            {% for n in range(1, [10, product.stock]|min + 1) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}
+          </select>
+        </div>
+        <button class="btn" type="submit">Add to cart</button>
+      </form>
+    {% else %}
+      <p class="stock stock--out">Sold out. Please check again later.</p>
+    {% endif %}
+  </div>
+</article>
+
+{% if related %}
+<section class="section">
+  <div class="section-head"><h2>More in {{ product.category }}</h2></div>
+  <div class="grid-cards">{% for p in related %}{{ product_card(p) }}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import product_card %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero__text">
+    <p class="eyebrow">Small shop · careful checkout</p>
+    <h1>Good things,<br><em>kept safe.</em></h1>
+    <p class="lead">Hand-picked everyday goods. Our server checks every price, protects your account,
+      and follows each order from cart to receipt.</p>
+    <div class="hero__actions">
+      <a class="btn" href="{{ url_for('catalog.products') }}">Browse the shop</a>
+      <a class="btn btn--ghost" href="#newsletter">Get 30% off</a>
+    </div>
+    {% if categories %}
+    <ul class="chips" aria-label="Categories">
+      {% for c in categories %}
+      <li><a class="chip" href="{{ url_for('catalog.products', category=c) }}">{{ c }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+
+  <div class="hero__receipt" aria-hidden="true">
+    <div class="receipt">
+      <p class="receipt__head">SECURESHOP<span>order&nbsp;#q7F3…K9x</span></p>
+      <ul class="receipt-lines">
+        <li><span>1 × Ceramic mug</span><span class="mono">$12.50</span></li>
+        <li><span>1 × Linen notebook</span><span class="mono">$8.00</span></li>
+        <li class="receipt-lines__discount"><span>NEWCUST5</span><span class="mono">−$5.00</span></li>
+        <li class="receipt-lines__total"><span>Total</span><span class="mono">$15.50</span></li>
+      </ul>
+      <p class="receipt__stamp">PAID · SAFE</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>On the shelf</h2>
+    <a href="{{ url_for('catalog.products') }}">See all products →</a>
+  </div>
+  <div class="shelf">
+    {% for p in featured %}{{ product_card(p) }}{% endfor %}
+  </div>
+</section>
+
+<section class="promises" aria-label="Our promises">
+  <div class="promise"><span class="promise__num">01</span><h3>Real prices</h3><p>Prices and totals are always worked out on our server.</p></div>
+  <div class="promise"><span class="promise__num">02</span><h3>Private orders</h3><p>Every order has a long secret ID that only you can open.</p></div>
+  <div class="promise"><span class="promise__num">03</span><h3>Strong accounts</h3><p>Passwords are stored only as slow, salted hashes.</p></div>
+</section>
+
+<section id="newsletter" class="coupon-strip">
+  <div class="coupon-strip__text">
+    <p class="eyebrow">Newsletter</p>
+    <h2>Join and get <span class="code code--big">SIGNUP30</span></h2>
+    <p>30% off your next order. One short email a month, no spam.</p>
+  </div>
+  <form method="post" action="{{ url_for('newsletter.signup') }}" class="coupon-strip__form">
+    {{ csrf_input() }}
+    <input type="hidden" name="next" value="{{ url_for('catalog.home') }}">
+    <label for="nl-email" class="visually-hidden">Your email</label>
+    <input id="nl-email" type="email" name="email" required maxlength="254" placeholder="you@example.com" autocomplete="email">
+    <button class="btn btn--accent" type="submit">Send my coupon</button>
+  </form>
+</section>
+{% endblock %}

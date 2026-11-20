@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Your cart{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Your cart</h1></div>
+
+{% if not cart.lines %}
+  <div class="empty">
+    <p class="empty__title">Your cart is empty.</p>
+    <p><a class="btn" href="{{ url_for('catalog.products') }}">Find something nice</a></p>
+  </div>
+{% else %}
+<div class="cart">
+  <section aria-label="Items in your cart">
+    <ul class="cart-lines">
+      {% for line in cart.lines %}{% set p = line.product %}
+      <li class="cart-line">
+        <img class="cart-line__img" src="{{ url_for('static', filename='img/products/' ~ p.image) }}" alt="" width="72" height="72">
+        <div class="cart-line__info">
+          <a class="cart-line__name" href="{{ url_for('catalog.product_detail', product_id=p.id) }}">{{ p.name }}</a>
+          <span class="muted mono">{{ line.unit_cents|money }} each</span>
+        </div>
+        <form method="post" action="{{ url_for('cart.update') }}" class="cart-line__qty js-qty-form">
+          {{ csrf_input() }}
+          <input type="hidden" name="product_id" value="{{ p.id }}">
+          <label for="qty-{{ p.id }}" class="visually-hidden">Quantity of {{ p.name }}</label>
+          <select id="qty-{{ p.id }}" name="quantity">
+            {% for n in range(1, [line.max_qty, line.quantity]|max + 1) %}<option value="{{ n }}" {% if n == line.quantity %}selected{% endif %}>{{ n }}</option>{% endfor %}
+          </select>
+          <button class="btn btn--small btn--ghost js-qty-button" type="submit">Update</button>
+        </form>
+        <span class="cart-line__total mono">{{ line.line_cents|money }}</span>
+        <form method="post" action="{{ url_for('cart.remove') }}" class="cart-line__remove">
+          {{ csrf_input() }}
+          <input type="hidden" name="product_id" value="{{ p.id }}">
+          <button class="link-button" type="submit" aria-label="Remove {{ p.name }}">Remove</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <aside class="summary receipt" aria-label="Order summary">
+    <h2 class="receipt__head">Summary</h2>
+    <ul class="receipt-lines">
+      <li class="receipt-lines__sub"><span>Subtotal</span><span class="mono">{{ cart.subtotal_cents|money }}</span></li>
+      {% for d in cart.discounts %}
+      <li class="receipt-lines__discount">
+        <span>
+          <span class="code">{{ d.code }}</span>
+          <form method="post" action="{{ url_for('cart.remove_coupon') }}" class="inline-form">
+            {{ csrf_input() }}<input type="hidden" name="code" value="{{ d.code }}">
+            <button class="link-button link-button--small" type="submit" aria-label="Remove coupon {{ d.code }}">remove</button>
+          </form>
+          {% if d.error %}<span class="field-error">{{ d.error }}</span>{% endif %}
+        </span>
+        <span class="mono">−{{ d.cents|money }}</span>
+      </li>
+      {% endfor %}
+      <li class="receipt-lines__total"><span>Total</span><span class="mono">{{ cart.total_cents|money }}</span></li>
+    </ul>
+
+    <form method="post" action="{{ url_for('cart.apply_coupon') }}" class="coupon-form">
+      {{ csrf_input() }}
+      <label for="f-code">Coupon code</label>
+      <div class="coupon-form__row">
+        <input id="f-code" name="code" maxlength="32" autocomplete="off" placeholder="e.g. NEWCUST5">
+        <button class="btn btn--ghost" type="submit">Apply</button>
+      </div>
+    </form>
+
+    <a class="btn btn--block" href="{{ url_for('checkout.review') }}">Go to checkout</a>
+    <p class="muted small">Final prices are checked again when you pay.</p>
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

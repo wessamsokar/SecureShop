@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import product_card, notice %}
+{% block title %}Shop{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>The shop</h1>
+  <p class="muted">{{ products|length }} product{{ '' if products|length == 1 else 's' }}{% if q %} for “{{ q }}”{% endif %}</p>
+</div>
+
+{% for e in errors %}{{ notice('error', {'title': 'Please check your filters', 'text': e}) }}{% endfor %}
+
+<div class="catalog">
+  <details class="filters" open>
+    <summary class="filters__summary">Filters</summary>
+    <form method="get" action="{{ url_for('catalog.products') }}" class="filters__form" role="search">
+      <div class="field">
+        <label for="f-q">Search</label>
+        <input id="f-q" type="search" name="q" value="{{ q }}" maxlength="100" placeholder="mug, notebook…">
+      </div>
+      <div class="field">
+        <label for="f-category">Category</label>
+        <select id="f-category" name="category">
+          <option value="">All categories</option>
+          {% for c in categories %}<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <fieldset class="field price-range">
+        <legend>Price ($)</legend>
+        <label for="f-min" class="visually-hidden">Minimum price</label>
+        <input id="f-min" name="min" inputmode="decimal" value="{{ min_value }}" placeholder="min" maxlength="12">
+        <span aria-hidden="true">–</span>
+        <label for="f-max" class="visually-hidden">Maximum price</label>
+        <input id="f-max" name="max" inputmode="decimal" value="{{ max_value }}" placeholder="max" maxlength="12">
+      </fieldset>
+      <div class="field">
+        <label for="f-sort">Sort by</label>
+        <select id="f-sort" name="sort">
+          {% for key, val in sorts.items() %}<option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ val[0] }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="filters__actions">
+        <button class="btn" type="submit">Show results</button>
+        <a class="btn btn--ghost" href="{{ url_for('catalog.products') }}">Clear</a>
+      </div>
+    </form>
+  </details>
+
+  <section aria-label="Results">
+    {% if products %}
+      <div class="grid-cards">{% for p in products %}{{ product_card(p) }}{% endfor %}</div>
+    {% else %}
+      <div class="empty">
+        <p class="empty__title">No products match your search.</p>
+        <p>Try a shorter word, another category, or <a href="{{ url_for('catalog.products') }}">see all products</a>.</p>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
