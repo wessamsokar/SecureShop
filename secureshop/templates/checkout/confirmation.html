@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import order_lines %}
+{% block title %}Thank you{% endblock %}
+{% block content %}
+<ol class="steps" aria-label="Checkout steps">
+  <li class="steps__item steps__item--done">1. Review</li>
+  <li class="steps__item steps__item--done">2. Pay</li>
+  <li class="steps__item steps__item--current" aria-current="step">3. Receipt</li>
+</ol>
+<div class="confirm">
+  <div class="receipt receipt--wide">
+    <p class="receipt__head">SECURESHOP<span>Thank you, {{ current_user.full_name }}!</span></p>
+    <p class="small">Order ID</p>
+    <p class="mono order-id">{{ order.id }}</p>
+    {{ order_lines(items, coupons, order) }}
+    <p class="small muted">Paid with store credit on {{ order.paid_at }} (UTC).</p>
+    <p class="receipt__stamp">PAID</p>
+  </div>
+  <p class="confirm__actions">
+    <a class="btn" href="{{ url_for('account.order_list') }}">See my orders</a>
+    <a class="btn btn--ghost" href="{{ url_for('catalog.products') }}">Keep shopping</a>
+  </p>
+</div>
+{% endblock %}

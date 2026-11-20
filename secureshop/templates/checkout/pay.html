@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import order_lines %}
+{% block title %}Pay for your order{% endblock %}
+{% block content %}
+<ol class="steps" aria-label="Checkout steps">
+  <li class="steps__item steps__item--done">1. Review</li>
+  <li class="steps__item steps__item--current" aria-current="step">2. Pay</li>
+  <li class="steps__item">3. Receipt</li>
+</ol>
+<div class="page-head">
+  <h1>Pay for your order</h1>
+  <p class="muted">Order <span class="mono">{{ order.id }}</span></p>
+</div>
+
+<div class="two-col">
+  <section class="receipt" aria-label="Order lines">{{ order_lines(items, coupons, order) }}</section>
+  <section class="panel">
+    <h2>Store credit</h2>
+    <p>Balance: <strong class="mono">{{ current_user.store_credit_cents|money }}</strong></p>
+    <p>To pay: <strong class="mono">{{ order.total_cents|money }}</strong></p>
+    <form method="post" action="{{ url_for('checkout.pay', order_id=order.id) }}">
+      {{ csrf_input() }}
+      <button class="btn btn--block" type="submit">Pay {{ order.total_cents|money }}</button>
+    </form>
+    <form method="post" action="{{ url_for('checkout.cancel', order_id=order.id) }}" class="mt">
+      {{ csrf_input() }}
+      <button class="btn btn--ghost btn--block" type="submit">Cancel order</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

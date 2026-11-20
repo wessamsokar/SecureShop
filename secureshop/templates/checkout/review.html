@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import notice %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<ol class="steps" aria-label="Checkout steps">
+  <li class="steps__item steps__item--current" aria-current="step">1. Review</li>
+  <li class="steps__item">2. Pay</li>
+  <li class="steps__item">3. Receipt</li>
+</ol>
+<div class="page-head"><h1>Review your order</h1></div>
+
+{% if bad %}
+  {{ notice('error', {'title': 'Some coupons no longer work', 'text': 'Please remove them in your cart before you continue.'}) }}
+{% endif %}
+
+<div class="two-col">
+  <section class="receipt" aria-label="Order lines">
+    <ul class="receipt-lines">
+      {% for line in cart.lines %}
+      <li><span>{{ line.quantity }} × {{ line.product.name }}</span><span class="mono">{{ line.line_cents|money }}</span></li>
+      {% endfor %}
+      <li class="receipt-lines__sub"><span>Subtotal</span><span class="mono">{{ cart.subtotal_cents|money }}</span></li>
+      {% for d in cart.discounts %}
+      <li class="receipt-lines__discount"><span>Coupon <span class="code">{{ d.code }}</span></span><span class="mono">−{{ d.cents|money }}</span></li>
+      {% endfor %}
+      <li class="receipt-lines__total"><span>Total</span><span class="mono">{{ cart.total_cents|money }}</span></li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-label="Payment">
+    <h2>Pay with store credit</h2>
+    <p>Your balance: <strong class="mono">{{ current_user.store_credit_cents|money }}</strong></p>
+    {% if current_user.store_credit_cents < cart.total_cents %}
+      {{ notice('info', {'title': 'Your store credit is too low for this order',
+                         'text': 'You need ' ~ (cart.total_cents - current_user.store_credit_cents)|money ~ ' more. Remove some items or use a coupon.'}) }}
+    {% endif %}
+    <form method="post" action="{{ url_for('checkout.review') }}">
+      {{ csrf_input() }}
+      <button class="btn btn--block" type="submit" {% if bad %}disabled{% endif %}>Place order</button>
+    </form>
+    <p class="muted small">Next you confirm the payment. Nothing is charged yet.</p>
+    <a href="{{ url_for('cart.view') }}">← Back to cart</a>
+  </section>
+</div>
+{% endblock %}
