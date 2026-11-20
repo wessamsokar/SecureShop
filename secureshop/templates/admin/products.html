@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Admin · Products{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb"><a href="{{ url_for('admin.dashboard') }}">Admin</a> <span aria-hidden="true">/</span> Products</nav>
+<div class="section-head">
+  <h1>Products</h1>
+  <a class="btn btn--small" href="{{ url_for('admin.product_form') }}">Add product</a>
+</div>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Active</th><th></th></tr></thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td>{{ p.name }}</td>
+        <td>{{ p.category }}</td>
+        <td class="mono">{{ p.price_cents|money }}</td>
+        <td class="mono">{{ p.stock }}</td>
+        <td>{{ 'Yes' if p.is_active else 'Hidden' }}</td>
+        <td><a href="{{ url_for('admin.product_form', product_id=p.id) }}">Edit</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

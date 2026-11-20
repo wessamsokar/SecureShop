@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import field, checkbox, form_error %}
+{% block title %}{{ 'Edit coupon' if coupon else 'New coupon' }}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('admin.dashboard') }}">Admin</a> <span aria-hidden="true">/</span>
+  <a href="{{ url_for('admin.coupons') }}">Coupons</a> <span aria-hidden="true">/</span> {{ coupon.code if coupon else 'New' }}
+</nav>
+<div class="auth-card">
+  <h1>{{ 'Edit coupon ' ~ coupon.code if coupon else 'New coupon' }}</h1>
+  {% if errors %}{{ form_error({'form': 'Please fix the fields marked below.'}) }}{% endif %}
+  <form method="post" novalidate>
+    {{ csrf_input() }}
+    {% if not coupon %}{{ field('code', 'Code', errors, value=form.get('code', ''), required=True, maxlength=32, hint='Letters, numbers, - and _.') }}{% endif %}
+    {{ field('description', 'Description', errors, value=form.get('description', ''), maxlength=200) }}
+    <div class="field{% if errors.get('kind') %} field--error{% endif %}">
+      <label for="f-kind">Discount type</label>
+      <select id="f-kind" name="kind">
+        <option value="percent" {% if form.get('kind') == 'percent' %}selected{% endif %}>Percent (%)</option>
+        <option value="fixed" {% if form.get('kind') == 'fixed' %}selected{% endif %}>Fixed amount ($)</option>
+      </select>
+    </div>
+    {{ field('value', 'Value (% or $)', errors, value=form.get('value', ''), inputmode='decimal', required=True) }}
+    {{ field('min_subtotal', 'Minimum cart total ($)', errors, value=form.get('min_subtotal', '0.00'), inputmode='decimal') }}
+    {{ field('max_discount', 'Maximum discount ($)', errors, value=form.get('max_discount', ''), inputmode='decimal', hint='Leave empty for no cap.') }}
+    {{ field('expires', 'Expires on (YYYY-MM-DD)', errors, value=form.get('expires', ''), hint='Optional.') }}
+    {{ checkbox('is_active', 'Coupon active', form.get('is_active')) }}
+    <button class="btn btn--block" type="submit">Save coupon</button>
+  </form>
+</div>
+{% endblock %}

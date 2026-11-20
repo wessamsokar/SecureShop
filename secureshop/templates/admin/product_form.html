@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import field, checkbox, form_error %}
+{% block title %}{{ 'Edit product' if product else 'New product' }}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('admin.dashboard') }}">Admin</a> <span aria-hidden="true">/</span>
+  <a href="{{ url_for('admin.products') }}">Products</a> <span aria-hidden="true">/</span> {{ 'Edit' if product else 'New' }}
+</nav>
+<div class="auth-card">
+  <h1>{{ 'Edit product' if product else 'New product' }}</h1>
+  {% if errors %}{{ form_error({'form': 'Please fix the fields marked below.'}) }}{% endif %}
+  <form method="post" novalidate>
+    {{ csrf_input() }}
+    {{ field('name', 'Name', errors, value=form.get('name', ''), required=True, maxlength=100) }}
+    {{ field('category', 'Category', errors, value=form.get('category', ''), required=True, maxlength=40) }}
+    <div class="field{% if errors.get('description') %} field--error{% endif %}">
+      <label for="f-description">Description</label>
+      <textarea id="f-description" name="description" rows="3" maxlength="2000">{{ form.get('description', '') }}</textarea>
+      {% if errors.get('description') %}<p class="field-error">{{ errors['description'] }}</p>{% endif %}
+    </div>
+    {{ field('price', 'Price ($)', errors, value=form.get('price', ''), inputmode='decimal', required=True) }}
+    {{ field('stock', 'Stock', errors, value=form.get('stock', ''), type='number', required=True) }}
+    <div class="field{% if errors.get('image') %} field--error{% endif %}">
+      <label for="f-image">Image</label>
+      <select id="f-image" name="image">
+        {% for img in images %}<option value="{{ img }}" {% if img == form.get('image') %}selected{% endif %}>{{ img }}</option>{% endfor %}
+      </select>
+      {% if errors.get('image') %}<p class="field-error">{{ errors['image'] }}</p>{% endif %}
+    </div>
+    {{ checkbox('is_active', 'Visible in shop', form.get('is_active')) }}
+    {{ checkbox('is_featured', 'Featured on home page', form.get('is_featured')) }}
+    <button class="btn btn--block" type="submit">Save product</button>
+  </form>
+</div>
+{% endblock %}

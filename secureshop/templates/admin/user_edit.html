@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import field, checkbox, form_error, notice %}
+{% block title %}Edit user{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('admin.dashboard') }}">Admin</a> <span aria-hidden="true">/</span>
+  <a href="{{ url_for('admin.users') }}">Users</a> <span aria-hidden="true">/</span> {{ user.email }}
+</nav>
+<div class="auth-card">
+  <h1>Edit user</h1>
+  <p class="muted">{{ user.full_name }} (<span class="mono">{{ user.email }}</span>)</p>
+  {% if is_self %}{{ notice('info', {'title': 'Separation of duties', 'text': 'You cannot change your own role, status or store credit.'}) }}{% endif %}
+  {{ form_error(errors) }}
+  <form method="post" action="{{ url_for('admin.user_edit', user_id=user.id) }}" novalidate>
+    {{ csrf_input() }}
+    <div class="field{% if errors.get('role') %} field--error{% endif %}">
+      <label for="f-role">Role</label>
+      <select id="f-role" name="role">
+        {% for r in roles %}<option value="{{ r }}" {% if r == user.role %}selected{% endif %}>{{ r }}</option>{% endfor %}
+      </select>
+      {% if errors.get('role') %}<p class="field-error">{{ errors['role'] }}</p>{% endif %}
+    </div>
+    {{ field('credit', 'Store credit ($)', errors, value='%.2f'|format(user.store_credit_cents / 100), inputmode='decimal', required=True) }}
+    {{ checkbox('is_confirmed', 'Email confirmed', user.is_confirmed) }}
+    {{ checkbox('is_active', 'Account active', user.is_active) }}
+    <button class="btn btn--block" type="submit">Save user</button>
+  </form>
+</div>
+{% endblock %}

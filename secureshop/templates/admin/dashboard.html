@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Admin panel</h1>
+  <p class="muted">Signed in as {{ current_user.full_name }} ({{ current_user.role.replace('_', ' ') }})</p>
+</div>
+
+<div class="stat-grid">
+  <div class="stat"><span class="stat__num mono">{{ stats.users }}</span><span class="stat__label">Users</span></div>
+  <div class="stat"><span class="stat__num mono">{{ stats.products }}</span><span class="stat__label">Active products</span></div>
+  <div class="stat"><span class="stat__num mono">{{ stats.coupons }}</span><span class="stat__label">Active coupons</span></div>
+  <div class="stat"><span class="stat__num mono">{{ stats.paid_orders }}</span><span class="stat__label">Paid orders</span></div>
+</div>
+
+<div class="admin-nav">
+  {% if has_role('admin') %}<a class="panel panel--link" href="{{ url_for('admin.users') }}"><h2>Users &amp; roles</h2><p class="muted">Manage accounts, roles and store credit.</p></a>{% endif %}
+  {% if has_role('catalog_manager', 'admin') %}<a class="panel panel--link" href="{{ url_for('admin.products') }}"><h2>Products</h2><p class="muted">Add products, edit prices and stock.</p></a>{% endif %}
+  {% if has_role('marketing', 'admin') %}<a class="panel panel--link" href="{{ url_for('admin.coupons') }}"><h2>Coupons</h2><p class="muted">Create and manage discount codes.</p></a>{% endif %}
+  {% if has_role('admin') %}<a class="panel panel--link" href="{{ url_for('admin.audit') }}"><h2>Audit log</h2><p class="muted">Read-only log of security events.</p></a>{% endif %}
+</div>
+{% endblock %}

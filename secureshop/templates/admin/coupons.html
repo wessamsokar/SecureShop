@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Admin · Coupons{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb"><a href="{{ url_for('admin.dashboard') }}">Admin</a> <span aria-hidden="true">/</span> Coupons</nav>
+<div class="section-head">
+  <h1>Coupons</h1>
+  <a class="btn btn--small" href="{{ url_for('admin.coupon_form') }}">Add coupon</a>
+</div>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Code</th><th>Type</th><th>Value</th><th>Min cart</th><th>Active</th><th></th></tr></thead>
+    <tbody>
+      {% for c in coupons %}
+      <tr>
+        <td class="mono"><strong>{{ c.code }}</strong></td>
+        <td>{{ c.kind }}</td>
+        <td class="mono">{% if c.kind == 'percent' %}{{ c.value }}%{% else %}{{ c.value|money }}{% endif %}</td>
+        <td class="mono">{{ c.min_subtotal_cents|money }}</td>
+        <td>{{ 'Yes' if c.is_active else 'Disabled' }}</td>
+        <td><a href="{{ url_for('admin.coupon_form', code=c.code) }}">Edit</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
