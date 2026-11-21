@@ -1,0 +1,12 @@
+{
+  "topic": "t04_workflow",
+  "title": "Topic 4: Insufficient workflow validation",
+  "naive": {
+    "confirmed_without_paying": true,
+    "final_url": "http://127.0.0.1:63593/orders/CahWuTCBytej8utOMtyevA/confirmation?order-confirmed=true"
+  },
+  "secure": {
+    "confirmed_without_paying": false,
+    "final_url": "http://127.0.0.1:63605/orders/w_jr4RuPELJV0YzX0wWYnQ/pay"
+  }
+}

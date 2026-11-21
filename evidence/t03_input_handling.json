@@ -1,0 +1,14 @@
+{
+  "topic": "t03_input_handling",
+  "title": "Topic 3: Inconsistent handling of exceptional input",
+  "naive": {
+    "registered": true,
+    "admin_users_status": 200,
+    "got_admin": true
+  },
+  "secure": {
+    "registered": false,
+    "admin_users_status": null,
+    "got_admin": false
+  }
+}

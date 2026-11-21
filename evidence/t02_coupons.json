@@ -1,0 +1,12 @@
+{
+  "topic": "t02_coupons",
+  "title": "Topic 2: Flawed enforcement of business rules (coupons)",
+  "naive": {
+    "total_zero": true,
+    "paid": true
+  },
+  "secure": {
+    "total_zero": false,
+    "paid": false
+  }
+}

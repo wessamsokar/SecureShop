@@ -1,0 +1,14 @@
+{
+  "topic": "t01_client_trust",
+  "title": "Topic 1: Excessive trust in client-side controls",
+  "naive": {
+    "cart_has_1_dollar": true,
+    "paid": true,
+    "status_code": 200
+  },
+  "secure": {
+    "cart_has_1_dollar": false,
+    "paid": false,
+    "status_code": 200
+  }
+}
