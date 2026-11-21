@@ -1,0 +1,12 @@
+{
+  "topic": "t06_keystroke",
+  "title": "Topic 6: Typing/keystroke anomaly detection",
+  "naive": {
+    "bypassed_step_up": true,
+    "redirected_to_step_up": false
+  },
+  "secure": {
+    "bypassed_step_up": false,
+    "redirected_to_step_up": true
+  }
+}

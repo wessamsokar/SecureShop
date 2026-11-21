@@ -1,0 +1,20 @@
+{
+  "topic": "t07_context_passkey",
+  "title": "Topic 7: Location, time window and passkey verification",
+  "naive": {
+    "admin_blocked_at_night": false,
+    "admin_daytime_far_needs_stepup": true,
+    "admin_daytime_far_passkey_ok": true,
+    "location_spoof_bypassed": true,
+    "forged_passkey_accepted": true,
+    "real_passkey_accepted": null
+  },
+  "secure": {
+    "admin_blocked_at_night": true,
+    "admin_daytime_far_needs_stepup": true,
+    "admin_daytime_far_passkey_ok": true,
+    "location_spoof_bypassed": false,
+    "forged_passkey_accepted": false,
+    "real_passkey_accepted": true
+  }
+}
