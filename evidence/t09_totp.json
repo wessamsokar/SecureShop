@@ -1,0 +1,12 @@
+{
+  "topic": "t09_totp",
+  "title": "Topic 9: TOTP replay protection",
+  "naive": {
+    "first_login_ok": true,
+    "replay_login_ok": true
+  },
+  "secure": {
+    "first_login_ok": true,
+    "replay_login_ok": false
+  }
+}
