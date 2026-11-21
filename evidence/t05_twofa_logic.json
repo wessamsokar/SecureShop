@@ -1,0 +1,14 @@
+{
+  "topic": "t05_twofa_logic",
+  "title": "Topic 5: 2FA broken logic",
+  "naive": {
+    "has_verify_cookie": true,
+    "switched_user_via_cookie": true,
+    "locked_after_wrong_tries": false
+  },
+  "secure": {
+    "has_verify_cookie": false,
+    "switched_user_via_cookie": false,
+    "locked_after_wrong_tries": true
+  }
+}
