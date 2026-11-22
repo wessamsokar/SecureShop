@@ -1,0 +1,12 @@
+{
+  "topic": "t10_recovery",
+  "title": "Topic 10: Hardened account recovery",
+  "naive": {
+    "enumerates_users": true,
+    "hijacked_other_account_via_form_email": true
+  },
+  "secure": {
+    "enumerates_users": false,
+    "hijacked_other_account_via_form_email": false
+  }
+}

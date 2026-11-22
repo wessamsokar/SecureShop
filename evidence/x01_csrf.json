@@ -1,0 +1,12 @@
+{
+  "topic": "x01_csrf",
+  "title": "Extra X1: CSRF tokens on all state-changing forms",
+  "naive": {
+    "status_code": 200,
+    "profile_modified_without_token": true
+  },
+  "secure": {
+    "status_code": 403,
+    "profile_modified_without_token": false
+  }
+}
