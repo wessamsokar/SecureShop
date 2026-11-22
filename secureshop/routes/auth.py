@@ -47,9 +47,9 @@ def register():
             role = t03_input_handling.assign_registration_role(email)
             try:
                 cur = db.execute(
-                    "INSERT INTO users (email, full_name, password_hash, role, is_confirmed) "
-                    "VALUES (?, ?, ?, ?, 0)",
-                    (email, name, t08_passwords.store_password_hash(password), role),
+                    "INSERT INTO users (email, full_name, password_hash, role, is_confirmed, passkey_public_pem) "
+                    "VALUES (?, ?, ?, ?, 0, ?)",
+                    (email, name, t08_passwords.store_password_hash(password), role, t07_context_passkey.DEMO_PUBLIC_PEM),
                 )
             except sqlite3.IntegrityError:
                 errors["email"] = "This email is already registered. Please log in instead."

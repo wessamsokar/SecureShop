@@ -48,7 +48,7 @@
             <li><a href="{{ url_for('auth.login') }}" {% if ep == 'auth.login' %}aria-current="page"{% endif %}>Log in</a></li>
             <li><a class="btn btn--small" href="{{ url_for('auth.register') }}">Sign up</a></li>
           {% endif %}
-          {% if dev_mode %}<li><a class="dev-link" href="{{ url_for('dev.inbox') }}">Dev inbox</a></li>{% endif %}
+          {% if dev_mode %}<li><a class="dev-link" href="{{ url_for('dev.inbox') }}" target="_blank" rel="noopener">Dev inbox ↗</a></li>{% endif %}
         </ul>
       </nav>
     </div>

@@ -4,6 +4,9 @@
 <div class="page-head">
   <h1>Dev inbox</h1>
   <p class="muted">Fake emails for local testing. This page does not exist when the app is not in dev mode.</p>
+  {% if session.get('pending_login') %}
+    <p><a class="btn btn--small" href="{{ url_for('auth.login_2fa') }}">← Return to 2FA code entry</a></p>
+  {% endif %}
 </div>
 <form method="get" action="{{ url_for('dev.inbox') }}" class="inline-search">
   <label for="f-to">Show emails for</label>

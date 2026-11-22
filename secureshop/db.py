@@ -60,10 +60,23 @@ def transaction():
         raise
 
 
+def _needs_schema_upgrade(path):
+    """True if an older SQLite file is missing columns/tables added in Stage 3."""
+    if not path.exists():
+        return False
+    try:
+        conn = connect(str(path))
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(users)").fetchall()}
+        conn.close()
+        return "passkey_public_pem" not in cols
+    except sqlite3.Error:
+        return True
+
+
 def init_db(app, reset=False):
     """Create tables and demo data when the DB file is new (or reset=True)."""
     path = Path(app.config["DB_PATH"])
-    if reset and path.exists():
+    if (reset or _needs_schema_upgrade(path)) and path.exists():
         path.unlink()
     is_new = not path.exists()
     path.parent.mkdir(parents=True, exist_ok=True)
