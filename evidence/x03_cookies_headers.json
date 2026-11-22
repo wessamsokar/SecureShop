@@ -1,0 +1,16 @@
+{
+  "topic": "x03_cookies_headers",
+  "title": "Extra X3: Secure session cookie flags and headers",
+  "naive": {
+    "has_httponly": false,
+    "has_samesite_lax": false,
+    "has_x_frame_options": false,
+    "has_nosniff": false
+  },
+  "secure": {
+    "has_httponly": true,
+    "has_samesite_lax": true,
+    "has_x_frame_options": true,
+    "has_nosniff": true
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "topic": "x02_xss_output",
+  "title": "Extra X2: Output escaping and CSP against XSS",
+  "naive": {
+    "raw_script_reflected": true,
+    "escaped_script_present": false,
+    "has_csp_header": false
+  },
+  "secure": {
+    "raw_script_reflected": false,
+    "escaped_script_present": true,
+    "has_csp_header": true
+  }
+}
