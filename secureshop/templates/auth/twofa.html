@@ -7,12 +7,12 @@
   {% if uses_totp %}
     <p class="muted">Enter the 6-digit code from your authenticator app for <strong>{{ pending_email }}</strong>.</p>
     {% if dev_mode %}
-      <p class="small"><a class="btn btn--ghost btn--small" href="{{ url_for('dev.inbox', to=pending_email) }}" target="_blank" rel="noopener">Open dev inbox ↗</a></p>
+      <p class="small"><a class="btn btn--ghost btn--small" href="{{ url_for('dev.inbox', to=pending_email) }}">Open dev inbox</a></p>
     {% endif %}
   {% else %}
     <p class="muted">We sent a verification code to <strong>{{ pending_email }}</strong>.</p>
     {% if dev_mode %}
-      <p class="small"><a class="btn btn--ghost btn--small" href="{{ url_for('dev.inbox', to=pending_email) }}" target="_blank" rel="noopener">Open dev inbox ↗</a></p>
+      <p class="small"><a class="btn btn--ghost btn--small" href="{{ url_for('dev.inbox', to=pending_email) }}">Open dev inbox</a></p>
     {% endif %}
   {% endif %}
   {{ form_error(errors) }}
@@ -21,6 +21,6 @@
     {{ field('code', 'Verification code', errors, required=True, inputmode='numeric', autocomplete='one-time-code', maxlength=10) }}
     <button class="btn btn--block" type="submit">Verify and log in</button>
   </form>
-  <p class="auth-card__foot"><a href="{{ url_for('auth.login') }}">← Start over</a></p>
+  <p class="auth-card__foot"><a href="{{ url_for('auth.login', restart=1) }}">← Start over</a></p>
 </div>
 {% endblock %}

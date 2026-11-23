@@ -80,6 +80,8 @@ def complete_login(user):
     session.rotate()  # new id again: the logged-in session is fresh
     session.update(keep)
     session["user_id"] = user["id"]
+    from .services.cart import restore_user_cart
+    restore_user_cart(user["id"])
     log_event("login_success", user_id=user["id"])
     flash({"title": f"Welcome back, {user['full_name']}!"}, "success")
     default_home = url_for("admin.dashboard") if user["role"] in ("admin", "catalog_manager", "marketing") else url_for("catalog.home")

@@ -3,11 +3,46 @@
 The cart in the session stores only {product_id: quantity}.
 Prices always come from the database when the cart is shown or paid.
 """
+import json
+
 from flask import current_app, session
 
 from .. import db
 from ..security import t01_client_trust, t02_coupons
 from . import coupons
+
+
+def _sync_user_cart():
+    """Persist the current session cart and coupons for the logged-in user."""
+    user_id = session.get("user_id")
+    if not user_id:
+        return
+    db.execute(
+        "INSERT INTO user_carts (user_id, cart_json, coupons_json) VALUES (?, ?, ?) "
+        "ON CONFLICT(user_id) DO UPDATE SET cart_json = excluded.cart_json, "
+        "coupons_json = excluded.coupons_json",
+        (user_id, json.dumps(session.get("cart", {})), json.dumps(session.get("coupons", []))),
+    )
+
+
+def restore_user_cart(user_id):
+    """Load the user's saved cart from SQLite into the session on login."""
+    row = db.query_one("SELECT cart_json, coupons_json FROM user_carts WHERE user_id = ?", (user_id,))
+    saved_cart = json.loads(row["cart_json"]) if row else {}
+    saved_coupons = json.loads(row["coupons_json"]) if row else []
+    guest_cart = session.get("cart", {})
+    merged_cart = {**saved_cart, **guest_cart}
+    guest_coupons = session.get("coupons", [])
+    merged_coupons = list(dict.fromkeys(saved_coupons + guest_coupons))
+    if merged_cart:
+        session["cart"] = merged_cart
+    else:
+        session.pop("cart", None)
+    if merged_coupons:
+        session["coupons"] = merged_coupons
+    else:
+        session.pop("coupons", None)
+    _sync_user_cart()
 
 
 def get_cart():
@@ -16,6 +51,7 @@ def get_cart():
 
 def save_cart(cart):
     session["cart"] = cart
+    _sync_user_cart()
 
 
 def cart_count():
@@ -28,11 +64,13 @@ def get_coupon_codes():
 
 def save_coupon_codes(codes):
     session["coupons"] = codes
+    _sync_user_cart()
 
 
 def clear_cart():
     session.pop("cart", None)
     session.pop("coupons", None)
+    _sync_user_cart()
 
 
 def priced_cart(cart=None, codes=None):

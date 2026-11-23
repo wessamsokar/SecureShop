@@ -17,6 +17,12 @@ def connect(path):
     conn = sqlite3.connect(path, timeout=10, isolation_level=None)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS user_carts ("
+        "user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, "
+        "cart_json TEXT NOT NULL DEFAULT '{}', "
+        "coupons_json TEXT NOT NULL DEFAULT '[]')"
+    )
     return conn
 
 

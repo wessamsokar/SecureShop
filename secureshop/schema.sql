@@ -154,3 +154,10 @@ CREATE TABLE passkey_challenges (
     expires_ts INTEGER NOT NULL,
     used_ts    INTEGER
 );
+
+-- Persistent per-user shopping cart across logins.
+CREATE TABLE IF NOT EXISTS user_carts (
+    user_id      INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    cart_json    TEXT    NOT NULL DEFAULT '{}',
+    coupons_json TEXT    NOT NULL DEFAULT '[]'
+);

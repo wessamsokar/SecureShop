@@ -97,6 +97,11 @@ def resend_confirmation():
 def login():
     if g.user:
         return redirect(url_for("catalog.home"))
+    if request.method == "GET":
+        if request.args.get("restart") == "1":
+            session.pop("pending_login", None)
+        elif auth_flow.pending_user() is not None:
+            return auth_flow.continue_login()
     next_url = request.values.get("next", "")
     errors, email_value = {}, ""
     if request.method == "POST":
