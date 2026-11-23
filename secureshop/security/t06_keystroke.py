@@ -38,9 +38,7 @@ def evaluate_keystrokes(user, form):
                 pass
 
     profile_raw = user["keystroke_profile"] if user and "keystroke_profile" in user.keys() else None
-    if not profile_raw:
-        return {"anomaly": False, "z_score": 0.0, "reason": None}
-    profile = json.loads(profile_raw)
+    profile = json.loads(profile_raw) if profile_raw else DEFAULT_PROFILE
 
     raw_json = form.get("keystroke_json", "")
     if not raw_json:

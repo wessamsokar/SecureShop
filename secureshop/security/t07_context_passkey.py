@@ -11,6 +11,7 @@ Secure:
   - Verifies ECDSA P-256 signature over a single-use random challenge with stored public key.
 """
 import base64
+import hashlib
 import math
 import secrets
 
@@ -116,10 +117,23 @@ def _pair_to_pem(priv):
     return priv_pem, pub_pem
 
 
-# Deterministic demo ECDSA P-256 keypair seeded for Alice and Admin.
-DEMO_PRIVATE_PEM, DEMO_PUBLIC_PEM = _pair_to_pem(
-    ec.derive_private_key(0x5EC02E5409DE30123456789ABCDEF01, ec.SECP256R1())
-)
+def demo_keypair_for(email):
+    """Derive a unique ECDSA P-256 (private_pem, public_pem) for each user email."""
+    digest = hashlib.sha256(f"secureshop-passkey-v1:{email.strip().lower()}".encode("utf-8")).digest()
+    priv_val = (int.from_bytes(digest, "big") % ((1 << 255) - 1)) + 1
+    return _pair_to_pem(ec.derive_private_key(priv_val, ec.SECP256R1()))
+
+
+def demo_private_pem_for(email):
+    return demo_keypair_for(email)[0]
+
+
+def demo_public_pem_for(email):
+    return demo_keypair_for(email)[1]
+
+
+# Alice's unique demo keypair (kept under DEMO_PRIVATE_PEM / DEMO_PUBLIC_PEM for convenience).
+DEMO_PRIVATE_PEM, DEMO_PUBLIC_PEM = demo_keypair_for("alice@secureshop.test")
 
 
 def sign_challenge(private_pem, challenge_str):

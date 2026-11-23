@@ -26,22 +26,21 @@ def request_recovery():
                 return render_template("auth/recover.html", errors=errors, email=email_val), 429
 
             user = db.query_one("SELECT * FROM users WHERE email = ? AND is_active = 1", (email,))
-            if user is None and is_naive("recovery"):
-                errors["form"] = "No account exists with that email address."
+            if user is None:
+                errors["form"] = "No account exists with that email address." if is_naive("recovery") else "Invalid input."
                 return render_template("auth/recover.html", errors=errors, email=email_val)
 
-            if user is not None:
-                token = t10_recovery.issue_recovery_token(user)
-                link = url_for("recovery.reset_password", token=token, _external=True)
-                send_email(
-                    user["email"],
-                    "Reset your SecureShop password",
-                    "Open the single-use link below within 15 minutes to reset your password.",
-                    link,
-                )
+            token = t10_recovery.issue_recovery_token(user)
+            link = url_for("recovery.reset_password", token=token, _external=True)
+            send_email(
+                user["email"],
+                "Reset your SecureShop password",
+                "Open the single-use link below within 15 minutes to reset your password.",
+                link,
+            )
             flash(
                 {"title": "Check your inbox",
-                 "text": "If that email has an account, we sent a password reset link."},
+                 "text": "We sent a password reset link to your email."},
                 "info",
             )
             return redirect(url_for("auth.login"))

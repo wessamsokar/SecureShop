@@ -4,7 +4,7 @@ import json
 from . import db
 from .passwords import hash_password
 from .security.t06_keystroke import DEFAULT_PROFILE
-from .security.t07_context_passkey import DEMO_PUBLIC_PEM
+from .security.t07_context_passkey import demo_public_pem_for
 
 USERS = [
     # email, name, password, role, store credit in cents, totp_secret
@@ -48,7 +48,8 @@ def seed_demo_data():
             "INSERT INTO users (email, full_name, password_hash, role, is_confirmed, "
             "store_credit_cents, totp_secret, keystroke_profile, passkey_public_pem) "
             "VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?)",
-            (email, name, hash_password(password), role, credit, totp_secret, profile_json, DEMO_PUBLIC_PEM),
+            (email, name, hash_password(password), role, credit, totp_secret,
+             profile_json, demo_public_pem_for(email)),
         )
     for name, category, price, stock, image, featured, description in PRODUCTS:
         db.execute(

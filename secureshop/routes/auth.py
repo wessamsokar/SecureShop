@@ -1,4 +1,5 @@
 """Registration, email confirmation, login, logout."""
+import json
 import sqlite3
 
 from flask import Blueprint, current_app, flash, g, make_response, redirect, render_template, request, session, url_for
@@ -47,9 +48,11 @@ def register():
             role = t03_input_handling.assign_registration_role(email)
             try:
                 cur = db.execute(
-                    "INSERT INTO users (email, full_name, password_hash, role, is_confirmed, passkey_public_pem) "
-                    "VALUES (?, ?, ?, ?, 0, ?)",
-                    (email, name, t08_passwords.store_password_hash(password), role, t07_context_passkey.DEMO_PUBLIC_PEM),
+                    "INSERT INTO users (email, full_name, password_hash, role, is_confirmed, "
+                    "keystroke_profile, passkey_public_pem) VALUES (?, ?, ?, ?, 0, ?, ?)",
+                    (email, name, t08_passwords.store_password_hash(password), role,
+                     json.dumps(t06_keystroke.DEFAULT_PROFILE),
+                     t07_context_passkey.demo_public_pem_for(email)),
                 )
             except sqlite3.IntegrityError:
                 errors["email"] = "This email is already registered. Please log in instead."
@@ -223,7 +226,8 @@ def login_step_up():
     challenge = t07_context_passkey.issue_challenge(user["id"])
     demo_sig = ""
     if current_app.config.get("DEV_MODE"):
-        demo_sig = t07_context_passkey.sign_challenge(t07_context_passkey.DEMO_PRIVATE_PEM, challenge)
+        priv_pem = t07_context_passkey.demo_private_pem_for(user["email"])
+        demo_sig = t07_context_passkey.sign_challenge(priv_pem, challenge)
     return render_template(
         "auth/step_up.html",
         pending_email=user["email"],

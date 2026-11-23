@@ -5,7 +5,7 @@ import re
 import requests
 
 from secureshop.security.t06_keystroke import DEFAULT_SAMPLE_JSON
-from secureshop.security.t07_context_passkey import DEMO_PRIVATE_PEM, sign_challenge
+from secureshop.security.t07_context_passkey import DEMO_PRIVATE_PEM, demo_private_pem_for, sign_challenge
 from secureshop.security.t09_totp import totp_code
 from tests.conftest import ADMIN_TOTP_SECRET, LiveServer
 from tests.evidence import record
@@ -144,9 +144,10 @@ def _context_and_passkey_attack(base_url):
     admin_daytime_far_passkey_ok = False
     if admin_daytime_far_needs_stepup:
         adm_chal = re.search(r'name="challenge"[^>]*value="([^"]+)"', adm_2fa.text).group(1)
+        admin_priv = demo_private_pem_for("admin@secureshop.test")
         adm_step = adm_day.post(
             f"{base_url}/login/step-up",
-            data={"challenge": adm_chal, "signature": sign_challenge(DEMO_PRIVATE_PEM, adm_chal)},
+            data={"challenge": adm_chal, "signature": sign_challenge(admin_priv, adm_chal)},
         )
         admin_daytime_far_passkey_ok = "Log out" in adm_step.text
 
