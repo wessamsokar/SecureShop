@@ -129,9 +129,6 @@ Flask App Factory (secureshop/__init__.py)
 ### Related Project Documents
 - [SECURITY_MATRIX.md](SECURITY_MATRIX.md) — Complete Security Coverage Matrix.
 - [docs/SECURITY_DESIGN_REPORT.md](docs/SECURITY_DESIGN_REPORT.md) — Threat model, architecture, and design report draft.
-- [docs/ATTACK_EVIDENCE_REPORT.md](docs/ATTACK_EVIDENCE_REPORT.md) — Naive vs. secure test evidence report.
-- [docs/REDTEAM_REPORT.md](docs/REDTEAM_REPORT.md) — Red Team penetration test report draft.
-- [docs/INSTRUCTOR_QA.md](docs/INSTRUCTOR_QA.md) — Simple English (A2) Q&A guide for every topic.
 - [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md) — System architecture and Mermaid diagrams.
 
 ---
@@ -151,15 +148,15 @@ Always stop the running server (`Ctrl + C` in the PowerShell window) before star
 ```powershell
 # Start in SECURE mode (default) with a fresh database
 Remove-Item Env:SECURESHOP_NAIVE -ErrorAction SilentlyContinue
-.\.venv\Scripts\python.exe run.py --reset-db
+.\.venv\Scripts\python.exe run.py
 
 # Start in NAIVE mode for one topic (example: client_trust) with a fresh database
 $env:SECURESHOP_NAIVE = "client_trust"
-.\.venv\Scripts\python.exe run.py --reset-db
+.\.venv\Scripts\python.exe run.py
 
 # Start in NAIVE mode for several topics at once
 $env:SECURESHOP_NAIVE = "twofa,passwords,totp"
-.\.venv\Scripts\python.exe run.py --reset-db
+.\.venv\Scripts\python.exe run.py
 ```
 
 **Setting up Burp Suite Community Edition:**
@@ -197,82 +194,3 @@ For each row in [`SECURITY_MATRIX.md`](SECURITY_MATRIX.md):
 
 #### Step 2: Red vs. Blue Penetration Test (Fixed Time Window)
 During the live Red vs. Blue session, the server runs in **secure mode only** (no `SECURESHOP_NAIVE` flags). Your goal is to try unexpected inputs and **unexpected sequences of actions** across all features to see if any defense has a gap not covered by the automated tests.
-
-### 6.4 Attack Ideas by Feature (Try Unexpected Sequences!)
-
-- **Registration & Login (`POST /register`, `GET /confirm/<token>`, `POST /confirm/resend`, `POST /login`):**
-  - Try null bytes, control characters, Unicode look-alike emails, spaces around emails, or SQL characters (`' OR 1=1--`).
-  - Try logging in *before* clicking `/confirm/<token>`, clicking the same confirmation link twice, or sending `role=admin` / `store_credit_cents=999999` in the registration form body.
-  - Check if `next=https://evil.example` on `/login?next=...` causes an open redirect after login.
-- **Login Brute Force (`POST /login`):**
-  - Use Burp Intruder to send 6 wrong passwords for `alice@secureshop.test` (checks per-account lockout), or 21 wrong logins across different emails (checks per-IP rate limit → HTTP 429).
-- **2FA & TOTP (`GET /login/2fa`, `POST /login/2fa`):**
-  - After password login, try opening `/checkout`, `/account`, or `/admin` directly *before* finishing `/login/2fa`.
-  - Try adding a `verify=admin@secureshop.test` cookie, sending 6 wrong codes, or replaying the same TOTP code in two browser tabs at the same time.
-- **Keystroke, Location, Time & Passkey (`POST /login`, `GET/POST /login/step-up`):**
-  - Remove `keystroke_json` completely, send empty arrays `{"dwell_ms":[],"flight_ms":[]}` (simulating a pasted password), or send negative/huge numbers (`-50` or `999999`).
-  - Send `X-Simulated-Location: 0,0` or `X-Simulated-Hour: 23`.
-  - On `/login/step-up`, try using a valid signature from Challenge A on Challenge B, or submitting the same valid `(challenge, signature)` pair twice.
-- **Product Search & Filters (`GET /products`, `GET /products/<id>`):**
-  - Test `q`, `category`, `min`, `max`, and `sort` with `<script>alert(1)</script>`, SQL wildcards (`%`, `_`, `\`), negative prices (`min=-10`), huge prices, or non-numeric product IDs (`/products/999999`, `/products/abc`).
-- **Cart (`GET /cart`, `POST /cart/add`, `POST /cart/update`, `POST /cart/remove`):**
-  - Try `quantity=0`, `quantity=-5`, `quantity=11` (above `MAX_QTY_PER_LINE = 10`), `quantity=9999` (above stock), or adding more than 20 different products.
-  - Try adding items to a cart while logged out, then logging in as Alice to see how the cart merges.
-- **Coupons & Newsletter (`POST /cart/coupon`, `POST /cart/coupon/remove`, `POST /newsletter`):**
-  - Apply `NEWCUST5` while logged out, log in as Alice (who already used `NEWCUST5` on a past order), and try to pay for the new order.
-  - Try applying the same coupon in lowercase (`newcust5`), applying 3 coupons, or signing up the same email twice on `/newsletter`.
-- **Checkout & Order Workflow (`GET/POST /checkout`, `GET/POST /orders/<id>/pay`, `GET /orders/<id>/confirmation`, `POST /orders/<id>/cancel`):**
-  - **Skip steps:** Create an order (`CREATED`) and go straight to `/orders/<id>/confirmation`.
-  - **Repeat steps:** Pay for an order, then send `POST /orders/<id>/pay` a second time to see if credit or stock is taken twice.
-  - **Reorder steps:** Cancel an order via `POST /orders/<id>/cancel`, then try to pay for that cancelled order via `POST /orders/<id>/pay`.
-  - **Change cart mid-checkout:** Create an order (`CREATED`), go back to `/cart` in another tab, add the $1,337.00 jacket, and pay for the first order.
-  - **Race condition:** Send two `POST /orders/<id>/pay` requests at the exact same millisecond in Burp Repeater ("Send group in parallel").
-  - **IDOR (other users' orders):** Copy Alice's `order_id`, log in as another user (or `catalog@secureshop.test`), and try to open `/orders/<order_id>/pay`, `/orders/<order_id>/confirmation`, or `/account/orders/<order_id>`.
-- **Account Page (`GET/POST /account/profile`, `GET/POST /account/password`, `GET/POST /account/security`):**
-  - Change Alice's password in Browser A while Alice is also logged in on Browser B, then check if Browser B's session was logged out.
-  - Try disabling TOTP while logged in as `admin@secureshop.test` (`action=disable_totp` on `POST /account/security`).
-- **Admin Panel (`GET /admin`, `GET/POST /admin/users/<id>`, `GET/POST /admin/products/*`, `GET/POST /admin/coupons/*`, `GET /admin/audit`):**
-  - Test **every role against every admin route**:
-    - As `customer` (`alice@secureshop.test`): all `/admin/*` routes must return 403.
-    - As `catalog_manager` (`catalog@secureshop.test`): `/admin/products` works (200), but `/admin/users`, `/admin/coupons`, and `/admin/audit` must return 403.
-    - As `marketing` (`marketing@secureshop.test`): `/admin/coupons` works (200), but `/admin/users`, `/admin/products`, and `/admin/audit` must return 403.
-    - As `admin` (`admin@secureshop.test`): try `POST /admin/users/2` to give yourself `$500.00` store credit or change your own role to `customer` (separation of duties must block it).
-- **Account Recovery (`GET/POST /recover`, `GET/POST /recover/<token>`):**
-  - Request 4 reset links in a row for the same email (rate limit check → HTTP 429).
-  - Use a valid reset token with the wrong `full_name`, or for `admin@secureshop.test` without a valid `totp_code`, or try to use the same reset link a second time after resetting the password.
-- **CSRF, XSS, Cookie Flags & Dev Inbox (`--prod`):**
-  - Test `POST` requests without `csrf_token` or with another session's `csrf_token` across `/cart/add`, `/checkout`, `/orders/<id>/pay`, `/account/password`, and `/admin/users/<id>`.
-  - Start the server with `.\.venv\Scripts\python.exe run.py --prod` and verify that `GET /dev/inbox` and `GET /dev/inbox.json` return **HTTP 404**.
-
-### 6.5 Finding Template (Copy into `docs/REDTEAM_REPORT.md`)
-
-Use this exact template for every manual finding in [`docs/REDTEAM_REPORT.md`](docs/REDTEAM_REPORT.md):
-
-```markdown
-## Finding RT-XX: <Short Title>
-- **Status:** <Open | Fixed | Retested & Confirmed>
-- **Topic:** <Topic number and name from SECURITY_MATRIX.md>
-- **Severity:** <Low | Medium | High | Critical>
-- **Found by:** <GitHub username>
-- **What was tried:** <1-3 sentences explaining the sequence of actions and input>
-- **Exact HTTP Request:**
-  ```http
-  POST /path HTTP/1.1
-  Host: 127.0.0.1:5000
-  Cookie: secureshop_session=<redacted>
-  Content-Type: application/x-www-form-urlencoded
-
-  field1=value1&field2=value2
-  ```
-- **Result Observed:** <Exact HTTP status code and what happened on the page or in SQLite>
-- **Evidence File / Screenshot:** `evidence/<filename>`
-- **Blue Team Fix & Code Location:** <File and function in `secureshop/` where the fix is implemented>
-```
-
-### 6.6 How to Report & Where the Automated Evidence Lives
-1. **Manual findings:** Put every manual test result in [`docs/REDTEAM_REPORT.md`](docs/REDTEAM_REPORT.md) using the template above. Only remove the `DRAFT` label on a finding after a person on the Red Team has really tested it and saved the evidence or screenshot in `evidence/`.
-2. **Automated evidence:** The 13 automated naive-vs-secure JSON evidence files (`t01_client_trust.json` through `x03_cookies_headers.json`) live in the [`evidence/`](evidence/) folder and are summarized in [`docs/ATTACK_EVIDENCE_REPORT.md`](docs/ATTACK_EVIDENCE_REPORT.md). You can regenerate and verify all 13 files at any time with one command:
-   ```powershell
-   .\.venv\Scripts\python.exe tools/collect_evidence.py
-   ```
-
