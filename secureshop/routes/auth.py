@@ -168,12 +168,13 @@ def login_2fa():
 
     if request.method == "GET":
         pending = session.get("pending_login")
-        if not uses_totp and (is_naive("twofa") or not pending or not pending.get("twofa_sent")):
+        target_sent = pending and pending.get("twofa_sent_for") == target_user["id"]
+        if not uses_totp and not target_sent:
             t05_twofa_logic.issue_code(target_user)
             if pending:
-                pending["twofa_sent"] = True
+                pending["twofa_sent_for"] = target_user["id"]
                 session["pending_login"] = pending
-        elif uses_totp and current_app.config.get("DEV_MODE") and (not pending or not pending.get("twofa_sent")):
+        elif uses_totp and current_app.config.get("DEV_MODE") and not target_sent:
             live_code = t09_totp.totp_code(target_user["totp_secret"])
             send_email(
                 target_user["email"],
@@ -181,7 +182,7 @@ def login_2fa():
                 f"Your verification code is: {live_code}\n(TOTP refreshes every 30 seconds.)",
             )
             if pending:
-                pending["twofa_sent"] = True
+                pending["twofa_sent_for"] = target_user["id"]
                 session["pending_login"] = pending
         resp = make_response(render_template(
             "auth/twofa.html", uses_totp=uses_totp, pending_email=target_user["email"], errors=errors
