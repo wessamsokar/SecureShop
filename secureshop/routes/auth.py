@@ -54,6 +54,7 @@ def register():
             except sqlite3.IntegrityError:
                 errors["email"] = "This email is already registered. Please log in instead."
             else:
+                session["last_email"] = email
                 send_confirmation(cur.lastrowid, email)
                 log_event("register", user_id=cur.lastrowid)
                 return render_template("auth/check_inbox.html", email=email)
@@ -78,6 +79,7 @@ def resend_confirmation():
     if request.method == "POST":
         email, err = validation.email(request.form.get("email"))
         if not err:
+            session["last_email"] = email
             user = db.query_one("SELECT * FROM users WHERE email = ? AND is_confirmed = 0", (email,))
             if user:
                 send_confirmation(user["id"], email)
@@ -98,6 +100,8 @@ def login():
         email_value = request.form.get("email", "")
         password = request.form.get("password", "")
         email, err = t03_input_handling.parse_login_email(email_value)
+        if email:
+            session["last_email"] = email
         ip = request.remote_addr or "unknown"
 
         allowed, limit_msg, status = t08_passwords.check_login_allowed(ip, email or "")
@@ -158,6 +162,16 @@ def login_2fa():
         pending = session.get("pending_login")
         if not uses_totp and (is_naive("twofa") or not pending or not pending.get("twofa_sent")):
             t05_twofa_logic.issue_code(target_user)
+            if pending:
+                pending["twofa_sent"] = True
+                session["pending_login"] = pending
+        elif uses_totp and current_app.config.get("DEV_MODE") and (not pending or not pending.get("twofa_sent")):
+            live_code = t09_totp.totp_code(target_user["totp_secret"])
+            send_email(
+                target_user["email"],
+                "Your SecureShop TOTP code",
+                f"Your verification code is: {live_code}\n(TOTP refreshes every 30 seconds.)",
+            )
             if pending:
                 pending["twofa_sent"] = True
                 session["pending_login"] = pending

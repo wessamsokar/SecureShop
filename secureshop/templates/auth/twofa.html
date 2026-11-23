@@ -6,6 +6,9 @@
   <h1>Two-factor check</h1>
   {% if uses_totp %}
     <p class="muted">Enter the 6-digit code from your authenticator app for <strong>{{ pending_email }}</strong>.</p>
+    {% if dev_mode %}
+      <p class="small"><a class="btn btn--ghost btn--small" href="{{ url_for('dev.inbox', to=pending_email) }}" target="_blank" rel="noopener">Open dev inbox ↗</a></p>
+    {% endif %}
   {% else %}
     <p class="muted">We sent a verification code to <strong>{{ pending_email }}</strong>.</p>
     {% if dev_mode %}

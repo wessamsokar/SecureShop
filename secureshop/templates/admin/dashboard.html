@@ -6,12 +6,14 @@
   <p class="muted">Signed in as {{ current_user.full_name }} ({{ current_user.role.replace('_', ' ') }})</p>
 </div>
 
+{% if has_role('admin') %}
 <div class="stat-grid">
   <div class="stat"><span class="stat__num mono">{{ stats.users }}</span><span class="stat__label">Users</span></div>
   <div class="stat"><span class="stat__num mono">{{ stats.products }}</span><span class="stat__label">Active products</span></div>
   <div class="stat"><span class="stat__num mono">{{ stats.coupons }}</span><span class="stat__label">Active coupons</span></div>
   <div class="stat"><span class="stat__num mono">{{ stats.paid_orders }}</span><span class="stat__label">Paid orders</span></div>
 </div>
+{% endif %}
 
 <div class="admin-nav">
   {% if has_role('admin') %}<a class="panel panel--link" href="{{ url_for('admin.users') }}"><h2>Users &amp; roles</h2><p class="muted">Manage accounts, roles and store credit.</p></a>{% endif %}

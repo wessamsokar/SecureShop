@@ -29,6 +29,7 @@ def begin_login(user, next_url=None, step_up_reasons=None):
     session.clear()
     session.rotate()  # new session id
     session.update(keep)
+    session["last_email"] = user["email"]
     session["pending_login"] = {
         "user_id": user["id"],
         "done": [],
@@ -81,7 +82,8 @@ def complete_login(user):
     session["user_id"] = user["id"]
     log_event("login_success", user_id=user["id"])
     flash({"title": f"Welcome back, {user['full_name']}!"}, "success")
-    return redirect(next_url or url_for("catalog.home"))
+    default_home = url_for("admin.dashboard") if user["role"] in ("admin", "catalog_manager", "marketing") else url_for("catalog.home")
+    return redirect(next_url or default_home)
 
 
 def logout():
@@ -94,4 +96,4 @@ def logout():
 
 def _keep_shopping_data():
     """The cart and CSRF token survive login, while the session ID rotates."""
-    return {k: session[k] for k in ("cart", "coupons", "csrf_token") if k in session}
+    return {k: session[k] for k in ("cart", "coupons", "csrf_token", "last_email") if k in session}

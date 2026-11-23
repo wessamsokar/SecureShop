@@ -16,7 +16,7 @@ from .audit import log_event
 from .naive import is_naive
 
 STEP_SECONDS = 30
-WINDOW_SKEW = 1  # allow +/- 1 time step for small clock drift
+WINDOW_SKEW = 2  # allow +/- 2 time steps for clock drift and tab switching
 
 
 def generate_secret():

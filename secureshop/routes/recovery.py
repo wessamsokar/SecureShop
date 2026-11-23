@@ -1,5 +1,5 @@
 """Account recovery routes (/recover and /recover/<token>)."""
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
 from .. import db, validation
 from ..mailer import send_email
@@ -19,6 +19,7 @@ def request_recovery():
         if err:
             errors["email"] = err
         else:
+            session["last_email"] = email
             ip = request.remote_addr or "unknown"
             if not t10_recovery.check_request_rate(ip, email):
                 errors["form"] = "Too many recovery requests. Please wait 15 minutes."

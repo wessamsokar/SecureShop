@@ -1,7 +1,7 @@
 """Newsletter signup: sends the SIGNUP30 coupon by (fake) email."""
 import sqlite3
 
-from flask import Blueprint, flash, g, redirect, request, url_for
+from flask import Blueprint, flash, g, redirect, request, session, url_for
 
 from .. import db, validation
 from ..mailer import send_email
@@ -20,6 +20,7 @@ def signup():
     if err:
         flash({"title": "We couldn't sign you up", "text": err}, "error")
         return redirect(back)
+    session["last_email"] = email
     try:
         db.execute("INSERT INTO newsletter (email, user_id, coupon_code) VALUES (?, ?, ?)",
                    (email, g.user["id"] if g.user else None, NEWSLETTER_COUPON))
